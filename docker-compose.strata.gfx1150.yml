@@ -1,0 +1,33 @@
+services:
+  lemonade:
+    environment:
+      LEMONADE_STRATA_ROCM_BIN: /opt/strata-engine/strata
+    command:
+      - sh
+      - -lc
+      - |
+        set -e
+        /opt/lemonade/.cache/lemonade/bin/strata/rocm/control/python/bin/python3 -E -s /opt/strata-config.py
+        exec ./lemond --host 0.0.0.0
+    volumes:
+      - type: bind
+        source: ./utils/strata-config.py
+        target: /opt/strata-config.py
+        read_only: true
+      - type: bind
+        source: ./.strata/engine
+        target: /opt/strata-engine
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./.strata/control
+        target: /opt/lemonade/.cache/lemonade/bin/strata/rocm/control
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./.strata/version.txt
+        target: /opt/lemonade/.cache/lemonade/bin/strata/rocm/version.txt
+        read_only: true
+        bind:
+          create_host_path: false

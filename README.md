@@ -38,6 +38,38 @@ Device paths are layered automatically by compose overlay:
 
 ## AMD Combinations (All Cases)
 
+### gfx1150 Strata Qwen engine
+
+On Linux x86_64 ROCm hosts where KFD sysfs reports only gfx1150 GPUs, the
+Makefile adds a separate custom Strata overlay. Before starting ROCm, run:
+
+```bash
+make setup-strata
+```
+
+This requires `curl`, `sha256sum`, `tar`, and Docker, and stores the
+verified engine and Control bundles in `.strata/`. Setup uses Docker to make
+Control writable by container UID 10001. Other GPU architectures and non-ROCm
+targets do not use this overlay. The LXC must expose
+`/sys/class/kfd/kfd/topology/nodes` as well as the GPU devices; if KFD sysfs
+is unavailable, or reports mixed GPU architectures, the overlay is not enabled.
+
+Strata is an optional addon. You can still change Lemonade settings and install
+or manage other backends, including FLM. The bundled engine supports the Qwen
+runtime; keep Strata's runtime set to `qwen` when using this addon.
+
+Backend JSONs such as `lemonade-configs/rocm.json` provide defaults. Settings
+saved in Lemonade take precedence and survive restarts. The Strata addon does
+not replace these JSONs or reset your settings.
+
+Backend-cache permissions are prepared automatically at startup. After
+updating the stack, run your usual `make up` target to apply the changes.
+You do not need to delete volumes, models, or settings. Older Strata engine-path
+settings are migrated automatically.
+
+While the addon is enabled, it selects the bundled ROCm Strata engine instead
+of any engine path or version chosen in Lemonade. Other backends are unaffected.
+
 ### 1) Native AMD + ROCm
 
 Start:
