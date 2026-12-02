@@ -1,6 +1,6 @@
 services:
   lemonade:
-    image: &lemonade-image ghcr.io/julianxhokaxhiu/lemonade-server:sha-8b6f7818
+    image: &lemonade-image ghcr.io/julianxhokaxhiu/lemonade-server:sha-0a104876
     depends_on:
       backend-cache-init:
         condition: service_completed_successfully
