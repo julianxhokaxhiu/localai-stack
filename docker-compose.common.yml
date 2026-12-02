@@ -27,8 +27,10 @@ services:
     entrypoint: ["sh", "-ec"]
     command:
       - |
-        mkdir -p /opt/lemonade/.cache/lemonade/bin
-        chown "$$(id -u lemonade):$$(id -g lemonade)" /opt/lemonade/.cache/lemonade/bin
+        bin=/opt/lemonade/.cache/lemonade/bin
+        mkdir -p "$$bin/strata/rocm"
+        chown "$$(id -u lemonade):$$(id -g lemonade)" \
+          "$$bin" "$$bin/strata" "$$bin/strata/rocm"
     volumes:
       - lemonade-recipe:/opt/lemonade/.cache/lemonade
     restart: "no"

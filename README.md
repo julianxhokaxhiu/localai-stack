@@ -72,7 +72,8 @@ Backend JSONs such as `lemonade-configs/rocm.json` provide defaults. Settings
 saved in Lemonade take precedence and survive restarts. The Strata addon does
 not replace these JSONs or reset your settings.
 
-Backend-cache permissions are prepared automatically at startup. After
+Backend-cache permissions, including Strata's staging and mount parent
+directories, are prepared automatically at startup. After
 updating the stack, run your usual `make up` target to apply the changes.
 You do not need to delete volumes, models, or settings. Older Strata engine-path
 settings are migrated automatically.
