@@ -47,12 +47,19 @@ Makefile adds a separate custom Strata overlay. Before starting ROCm, run:
 make setup-strata
 ```
 
-This requires `curl`, `sha256sum`, `tar`, and Docker, and stores the
+This requires `curl`, `jq`, `sha256sum`, `tar`, and Docker, and stores the
 verified engine and Control bundles in `.strata/`. Setup uses Docker to make
 Control writable by container UID 10001. Other GPU architectures and non-ROCm
 targets do not use this overlay. The LXC must expose
 `/sys/class/kfd/kfd/topology/nodes` as well as the GPU devices; if KFD sysfs
 is unavailable, or reports mixed GPU architectures, the overlay is not enabled.
+
+To update the bundles, edit only `strata_version` at the top of
+`utils/setup-strata.sh`. Setup discovers the matching gfx1150 engine from the
+StrataCI release and x86_64 Linux Control bundle from the Strata release,
+and verifies each download using GitHub's SHA-256 asset digest. Setup fails
+if an asset is missing, ambiguous, or has no valid digest. Move the existing
+`.strata/` directory aside, then rerun `make setup-strata`.
 
 Strata is an optional addon. You can still change Lemonade settings and install
 or manage other backends, including FLM. The bundled engine supports the Qwen

@@ -1,6 +1,13 @@
 #!/bin/sh
 set -eu
 
+strata_version="0.2.24"
+
+if ! command -v jq >/dev/null 2>&1; then
+  echo "Missing required command: jq" >&2
+  exit 1
+fi
+
 root="$(cd "$(dirname "$0")/.." && pwd)"
 destination="$root/.strata"
 if [ -e "$destination" ]; then
@@ -11,21 +18,38 @@ fi
 staging="$(mktemp -d "$root/.strata.XXXXXXXX")"
 trap 'rm -rf -- "$staging"' EXIT
 
-curl -fL --retry 3 \
-  https://github.com/julianxhokaxhiu/StrataCI/releases/download/v0.2.23/strata-engine-0.1.70-linux-x86_64-hip-gfx1150.tar.gz \
-  -o "$staging/engine.tar.gz"
-curl -fL --retry 3 \
-  https://github.com/Niko1221/Strata/releases/download/v0.2.23/strata-control-0.1.70-linux-x86_64.tar.gz \
-  -o "$staging/control.tar.gz"
-echo "6897e69fb5194d55932004aa7e505b08dab3b79d25ae71b901cfe96ae84ad91c  $staging/engine.tar.gz" | sha256sum -c -
-echo "f38d85bd5bd19393808e2bd0c7867e34c4fed968065371d77f37c11c451eeb6a  $staging/control.tar.gz" | sha256sum -c -
+download_bundle() {
+  curl -fL --retry 3 \
+    "https://api.github.com/repos/$1/releases/tags/v${strata_version}" \
+    -o "$staging/release.json"
+  asset="$(jq -ce --arg pattern "$2" '
+    [.assets[] | select(.name | test($pattern))]
+    | if length == 1 then .[0]
+      else error("Expected exactly one release asset matching " + $pattern)
+      end
+    | if (.digest // "" | test("^sha256:[a-fA-F0-9]{64}$"))
+      then .
+      else error("Missing or invalid GitHub SHA-256 digest for " + .name)
+      end
+  ' "$staging/release.json")"
+  url="$(printf '%s\n' "$asset" | jq -er '.browser_download_url')"
+  checksum="$(printf '%s\n' "$asset" | jq -r '.digest | ltrimstr("sha256:")')"
+  curl -fL --retry 3 "$url" -o "$3"
+  printf '%s  %s\n' "$checksum" "$3" | sha256sum -c -
+}
+
+download_bundle julianxhokaxhiu/StrataCI \
+  '^strata-engine-.+-linux-x86_64-hip-gfx1150\.tar\.gz$' "$staging/engine.tar.gz"
+download_bundle Niko1221/Strata \
+  '^strata-control-.+-linux-x86_64\.tar\.gz$' "$staging/control.tar.gz"
+rm "$staging/release.json"
 
 mkdir "$staging/engine" "$staging/control"
 tar -xzf "$staging/engine.tar.gz" -C "$staging/engine" --no-same-owner
 tar -xzf "$staging/control.tar.gz" -C "$staging/control" --no-same-owner
 test -x "$staging/engine/strata"
 test -x "$staging/control/python/bin/python3"
-printf 'v0.2.23\n' > "$staging/version.txt"
+printf 'v%s\n' "$strata_version" > "$staging/version.txt"
 rm "$staging/engine.tar.gz" "$staging/control.tar.gz"
 
 image="$(docker compose -f "$root/docker-compose.common.yml" config --images lemonade)"
