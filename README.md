@@ -41,7 +41,9 @@ Device paths are layered automatically by compose overlay:
 ### gfx1150 Strata Qwen engine
 
 On Linux x86_64 ROCm hosts where KFD sysfs reports only gfx1150 GPUs, the
-Makefile adds a separate custom Strata overlay. Before starting ROCm, run:
+Makefile adds a separate custom Strata overlay only when `.strata/` contains
+the prepared engine, Control, and version file. Without a complete bundle,
+ROCm starts normally without the addon. To enable it, run before starting ROCm:
 
 ```bash
 make setup-strata
@@ -53,6 +55,7 @@ Control writable by container UID 10001. Other GPU architectures and non-ROCm
 targets do not use this overlay. The LXC must expose
 `/sys/class/kfd/kfd/topology/nodes` as well as the GPU devices; if KFD sysfs
 is unavailable, or reports mixed GPU architectures, the overlay is not enabled.
+If `.strata/` is incomplete, move it aside before running `make setup-strata`.
 
 To update the bundles, edit only `strata_version` at the top of
 `utils/setup-strata.sh`. Setup discovers the matching gfx1150 engine from the
