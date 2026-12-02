@@ -6,6 +6,7 @@ services:
         condition: service_completed_successfully
     environment:
       STRATA_ENGINE_NICE: "0"
+      STRATA_HIPBLASLT_TABLE: "on"
       LEMONADE_ALLOWED_ORIGINS: "*"
     ports:
       - "13305:13305"
