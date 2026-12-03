@@ -27,6 +27,9 @@ Every command is built from:
 - Optional overlay:
   - NPU passthrough: `docker-compose.npu.yml`
 
+The Lemonade image is configured by `LEMONADE_IMAGE` in the Makefile. Override
+it for a command with `make LEMONADE_IMAGE=<image> <target>`.
+
 ## Device Mapping
 
 Device paths are layered automatically by compose overlay:

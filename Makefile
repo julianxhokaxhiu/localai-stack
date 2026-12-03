@@ -1,5 +1,7 @@
 COMPOSE = docker compose
 BASE = -f docker-compose.common.yml
+LEMONADE_IMAGE ?= ghcr.io/julianxhokaxhiu/lemonade-server:sha-0a104876
+export LEMONADE_IMAGE
 
 # Backend overlays
 CPU = -f docker-compose.backend.cpu.yml

@@ -1,6 +1,6 @@
 services:
   lemonade:
-    image: &lemonade-image ghcr.io/julianxhokaxhiu/lemonade-server:sha-0a104876
+    image: ${LEMONADE_IMAGE}
     depends_on:
       backend-cache-init:
         condition: service_completed_successfully
@@ -22,7 +22,7 @@ services:
     restart: unless-stopped
 
   backend-cache-init:
-    image: *lemonade-image
+    image: ${LEMONADE_IMAGE}
     user: "0:0"
     entrypoint: ["sh", "-ec"]
     command:
