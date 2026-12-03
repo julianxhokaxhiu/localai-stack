@@ -1,0 +1,11 @@
+services:
+  lemonade:
+    environment:
+      LEMONADE_FLM_NPU_BIN: /opt/flm/flm
+    volumes:
+      - type: bind
+        source: ./.flm
+        target: /opt/flm
+        read_only: true
+        bind:
+          create_host_path: false

@@ -18,11 +18,12 @@ NVIDIA_WSL = -f docker-compose.gpu.nvidia.wsl.yml
 INTEL = -f docker-compose.gpu.intel.yml
 NVIDIA = -f docker-compose.gpu.nvidia.yml
 NPU = -f docker-compose.npu.yml
+FLM = $(shell sh ./utils/detect-flm.sh)
 
 .SILENT:
 
 .PHONY: help pull ps purge cleanup upgrade \
-	update-lemonade-configs setup-strata \
+	update-lemonade-configs setup-strata setup-flm \
 	up down logs config resolve-stack-target \
 	up-cpu down-cpu logs-cpu config-cpu \
 	up-amd-rocm down-amd-rocm logs-amd-rocm config-amd-rocm \
@@ -73,12 +74,16 @@ help:
 	@echo "  WSL:    NVIDIA CUDA > AMD ROCm+NPU > AMD ROCm > CPU"
 	@echo "  update-lemonade-configs"
 	@echo "  setup-strata (prepare the gfx1150 Strata bundles)"
+	@echo "  setup-flm (prepare the optional HRX FastFlowLM fork)"
 
 update-lemonade-configs:
 	./utils/update_lemonade_configs.sh
 
 setup-strata:
 	sh ./utils/setup-strata.sh
+
+setup-flm:
+	sh ./utils/setup-flm.sh
 
 pull:
 	$(COMPOSE) $(BASE) pull
@@ -206,7 +211,7 @@ config-amd-vulkan:
 
 # AMD native + NPU + backend
 up-amd-rocm-npu:
-	$(COMPOSE) $(BASE) $(NPU) $(AMD_NATIVE) $(ROCM) $(STRATA_GFX1150) up -d
+	$(COMPOSE) $(BASE) $(NPU) $(AMD_NATIVE) $(ROCM) $(STRATA_GFX1150) $(FLM) up -d
 
 down-amd-rocm-npu:
 	$(COMPOSE) $(BASE) $(NPU) $(AMD_NATIVE) $(ROCM) down
@@ -215,10 +220,10 @@ logs-amd-rocm-npu:
 	$(COMPOSE) $(BASE) $(NPU) $(AMD_NATIVE) $(ROCM) logs -f
 
 config-amd-rocm-npu:
-	$(COMPOSE) $(BASE) $(NPU) $(AMD_NATIVE) $(ROCM) $(STRATA_GFX1150) config
+	$(COMPOSE) $(BASE) $(NPU) $(AMD_NATIVE) $(ROCM) $(STRATA_GFX1150) $(FLM) config
 
 up-amd-vulkan-npu:
-	$(COMPOSE) $(BASE) $(NPU) $(AMD_NATIVE) $(VULKAN) up -d
+	$(COMPOSE) $(BASE) $(NPU) $(AMD_NATIVE) $(VULKAN) $(FLM) up -d
 
 down-amd-vulkan-npu:
 	$(COMPOSE) $(BASE) $(NPU) $(AMD_NATIVE) $(VULKAN) down
@@ -227,7 +232,7 @@ logs-amd-vulkan-npu:
 	$(COMPOSE) $(BASE) $(NPU) $(AMD_NATIVE) $(VULKAN) logs -f
 
 config-amd-vulkan-npu:
-	$(COMPOSE) $(BASE) $(NPU) $(AMD_NATIVE) $(VULKAN) config
+	$(COMPOSE) $(BASE) $(NPU) $(AMD_NATIVE) $(VULKAN) $(FLM) config
 
 # NVIDIA + CUDA backend
 up-nvidia:
@@ -244,7 +249,7 @@ config-nvidia:
 
 # NPU only
 up-npu:
-	$(COMPOSE) $(BASE) $(NPU) up -d
+	$(COMPOSE) $(BASE) $(NPU) $(FLM) up -d
 
 down-npu:
 	$(COMPOSE) $(BASE) $(NPU) down
@@ -253,7 +258,7 @@ logs-npu:
 	$(COMPOSE) $(BASE) $(NPU) logs -f
 
 config-npu:
-	$(COMPOSE) $(BASE) $(NPU) config
+	$(COMPOSE) $(BASE) $(NPU) $(FLM) config
 
 # AMD WSL + backend
 up-wsl-rocm:
@@ -294,7 +299,7 @@ config-wsl-cuda:
 
 # AMD WSL + NPU + backend
 up-wsl-rocm-npu:
-	$(COMPOSE) $(BASE) $(NPU) $(AMD_WSL) $(ROCM_WSL) $(STRATA_GFX1150) up -d
+	$(COMPOSE) $(BASE) $(NPU) $(AMD_WSL) $(ROCM_WSL) $(STRATA_GFX1150) $(FLM) up -d
 
 down-wsl-rocm-npu:
 	$(COMPOSE) $(BASE) $(NPU) $(AMD_WSL) $(ROCM_WSL) down
@@ -303,10 +308,10 @@ logs-wsl-rocm-npu:
 	$(COMPOSE) $(BASE) $(NPU) $(AMD_WSL) $(ROCM_WSL) logs -f
 
 config-wsl-rocm-npu:
-	$(COMPOSE) $(BASE) $(NPU) $(AMD_WSL) $(ROCM_WSL) $(STRATA_GFX1150) config
+	$(COMPOSE) $(BASE) $(NPU) $(AMD_WSL) $(ROCM_WSL) $(STRATA_GFX1150) $(FLM) config
 
 up-wsl-vulkan-npu:
-	$(COMPOSE) $(BASE) $(NPU) $(AMD_WSL) $(VULKAN_WSL) up -d
+	$(COMPOSE) $(BASE) $(NPU) $(AMD_WSL) $(VULKAN_WSL) $(FLM) up -d
 
 down-wsl-vulkan-npu:
 	$(COMPOSE) $(BASE) $(NPU) $(AMD_WSL) $(VULKAN_WSL) down
@@ -315,7 +320,7 @@ logs-wsl-vulkan-npu:
 	$(COMPOSE) $(BASE) $(NPU) $(AMD_WSL) $(VULKAN_WSL) logs -f
 
 config-wsl-vulkan-npu:
-	$(COMPOSE) $(BASE) $(NPU) $(AMD_WSL) $(VULKAN_WSL) config
+	$(COMPOSE) $(BASE) $(NPU) $(AMD_WSL) $(VULKAN_WSL) $(FLM) config
 
 config-intel:
 	$(COMPOSE) $(BASE) $(INTEL) config

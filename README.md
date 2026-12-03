@@ -81,6 +81,30 @@ settings are migrated automatically.
 While the addon is enabled, it selects the bundled ROCm Strata engine instead
 of any engine path or version chosen in Lemonade. Other backends are unaffected.
 
+### Optional FastFlowLM fork
+
+On Linux x86_64, prepare the optional
+[FastFlowLM fork](https://github.com/julianxhokaxhiu/FastFlowLM/releases/tag/v1.0.15-julian.1)
+with:
+
+```bash
+make setup-flm
+make up
+```
+
+Setup requires `curl`, `jq`, `sha256sum`, and `tar`. It downloads the HRX
+portable release, verifies GitHub's SHA-256 asset digest, and stores the bundle
+in `.flm/`. Once prepared, NPU stack targets automatically mount it read-only
+and select it for Lemonade's FLM backend, even if another FLM path or runtime
+is configured. Other backends and saved settings are unchanged. Without the
+bundle, the normal Lemonade-managed FLM behavior remains unchanged. This addon
+requires compatible AMD XDNA2 hardware and drivers; HRX is not the XRT build.
+
+To disable the fork, move `.flm/` aside and rerun `make up`. To reinstall or
+update it, move that directory aside, adjust `flm_version` in
+`utils/setup-flm.sh` if needed, and run `make setup-flm` again. Incomplete
+bundles are not enabled.
+
 ### 1) Native AMD + ROCm
 
 Start:
