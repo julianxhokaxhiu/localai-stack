@@ -41,7 +41,7 @@ Device paths are layered automatically by compose overlay:
 
 ## AMD Combinations (All Cases)
 
-### gfx1150 Strata Qwen engine
+### gfx1150 Strata Qwen / Qwen4 engines
 
 On Linux x86_64 ROCm hosts where KFD sysfs reports only gfx1150 GPUs, the
 Makefile adds a separate custom Strata overlay only when `.strata/` contains
@@ -52,24 +52,28 @@ ROCm starts normally without the addon. To enable it, run before starting ROCm:
 make setup-strata
 ```
 
-This requires `curl`, `jq`, `sha256sum`, `tar`, and Docker, and stores the
-verified engine and Control bundles in `.strata/`. Setup uses Docker to make
-Control writable by container UID 10001. Other GPU architectures and non-ROCm
-targets do not use this overlay. The LXC must expose
+This requires `curl`, `jq`, `sha256sum`, and `tar`, and stores the
+verified engine and custom Control bundles in `.strata/`. Setup asks you to
+choose Qwen or Qwen4 (Qwen4-lite), using a TUI menu when `whiptail` is available
+in an interactive terminal, or a numbered prompt otherwise.
+When the overlay starts, Docker makes Control writable by the Lemonade
+container user. Other GPU architectures and non-ROCm targets do not use this
+overlay. The LXC must expose
 `/sys/class/kfd/kfd/topology/nodes` as well as the GPU devices; if KFD sysfs
 is unavailable, or reports mixed GPU architectures, the overlay is not enabled.
 If `.strata/` is incomplete, move it aside before running `make setup-strata`.
 
 To update the bundles, edit only `strata_version` at the top of
-`utils/setup-strata.sh`. Setup discovers the matching gfx1150 engine from the
-StrataCI release and x86_64 Linux Control bundle from the Strata release,
+`utils/setup-strata.sh`. Setup discovers the selected gfx1150 engine and
+custom x86_64 Linux Control bundle from the same StrataCI release,
 and verifies each download using GitHub's SHA-256 asset digest. Setup fails
 if an asset is missing, ambiguous, or has no valid digest. Move the existing
 `.strata/` directory aside, then rerun `make setup-strata`.
 
 Strata is an optional addon. You can still change Lemonade settings and install
-or manage other backends, including FLM. The bundled engine supports the Qwen
-runtime; keep Strata's runtime set to `qwen` when using this addon.
+or manage other backends, including FLM. Set Strata's runtime in Lemonade to
+`qwen` for Qwen or `qwen4-lite` for Qwen4. To switch engines, move `.strata/`
+aside, rerun setup, and recreate the container with your usual `make up` target.
 
 Backend JSONs such as `lemonade-configs/rocm.json` provide defaults. Settings
 saved in Lemonade take precedence and survive restarts. The Strata addon does
@@ -82,7 +86,9 @@ You do not need to delete volumes, models, or settings. Older Strata engine-path
 settings are migrated automatically.
 
 While the addon is enabled, it selects the bundled ROCm Strata engine instead
-of any engine path or version chosen in Lemonade. Other backends are unaffected.
+of any engine path or version chosen in Lemonade. The custom Control bundle is
+mounted into Lemonade's Strata backend cache, so normal model loading uses it
+without downloading upstream Control. Other backends are unaffected.
 
 ### Optional FastFlowLM fork
 

@@ -1,7 +1,10 @@
 services:
   lemonade:
+    depends_on:
+      strata-control-init:
+        condition: service_completed_successfully
     environment:
-      LEMONADE_STRATA_ROCM_BIN: /opt/strata-engine/strata
+      LEMONADE_STRATA_ROCM_BIN: /opt/strata-engine
     command:
       - sh
       - -lc
@@ -31,3 +34,18 @@ services:
         read_only: true
         bind:
           create_host_path: false
+
+  strata-control-init:
+    image: ${LEMONADE_IMAGE}
+    user: "0:0"
+    entrypoint: ["sh", "-ec"]
+    command:
+      - |
+        chown -R "$$(id -u lemonade):$$(id -g lemonade)" /control
+    volumes:
+      - type: bind
+        source: ./.strata/control
+        target: /control
+        bind:
+          create_host_path: false
+    restart: "no"

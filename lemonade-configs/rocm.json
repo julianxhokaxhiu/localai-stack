@@ -5,10 +5,19 @@
   "ds4": {
     "backend": "rocm"
   },
+  "gufo": {
+    "backend": "rocm"
+  },
+  "halogen": {
+    "backend": "rocm"
+  },
   "llamacpp": {
     "backend": "rocm"
   },
   "openmoss": {
+    "backend": "rocm"
+  },
+  "rocmfpx": {
     "backend": "rocm"
   },
   "sdcpp": {

@@ -11,6 +11,9 @@
   "sdcpp": {
     "backend": "cuda"
   },
+  "thenoise": {
+    "backend": "cuda"
+  },
   "thinksound": {
     "backend": "cuda"
   },
