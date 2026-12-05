@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-strata_version="0.2.26"
+strata_version="0.2.28"
 
 if ! command -v jq >/dev/null 2>&1; then
   echo "Missing required command: jq" >&2
