@@ -1,7 +1,12 @@
 #!/bin/sh
 set -eu
 
-flm_version="1.0.15-julian.1"
+flm_version=""
+
+if [ -z "$flm_version" ]; then
+  echo "FLM version must not be empty." >&2
+  exit 1
+fi
 
 if [ "$(uname -s)" != Linux ] || [ "$(uname -m)" != x86_64 ]; then
   echo "The FLM HRX release requires Linux x86_64." >&2

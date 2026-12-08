@@ -1,7 +1,12 @@
 #!/bin/sh
 set -eu
 
-strata_version="0.2.28"
+strata_version="0.2.29"
+
+if [ -z "$strata_version" ]; then
+  echo "Strata version must not be empty." >&2
+  exit 1
+fi
 
 if ! command -v jq >/dev/null 2>&1; then
   echo "Missing required command: jq" >&2
