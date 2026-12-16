@@ -41,7 +41,7 @@ Device paths are layered automatically by compose overlay:
 
 ## AMD Combinations (All Cases)
 
-### gfx1150 Strata Qwen engine
+### gfx1150 Strata Qwen / Qwen4 engines
 
 On Linux x86_64 ROCm hosts where KFD sysfs reports only gfx1150 GPUs, the
 Makefile adds a separate custom Strata overlay only when `.strata/` contains
@@ -53,8 +53,9 @@ make setup-strata
 ```
 
 This requires `curl`, `jq`, `sha256sum`, and `tar`, and stores the
-verified Qwen engine and custom Control bundles from the StrataCI release
-configured in `utils/setup-strata.sh`.
+verified engine and custom Control bundles in `.strata/`. Setup asks you to
+choose Qwen or Qwen4 (Qwen4-lite), using a TUI menu when `whiptail` is available
+in an interactive terminal, or a numbered prompt otherwise.
 When the overlay starts, Docker makes Control writable by the Lemonade
 container user. Other GPU architectures and non-ROCm targets do not use this
 overlay. The LXC must expose
@@ -63,7 +64,7 @@ is unavailable, or reports mixed GPU architectures, the overlay is not enabled.
 If `.strata/` is incomplete, move it aside before running `make setup-strata`.
 
 To update the bundles, edit only `strata_version` at the top of
-`utils/setup-strata.sh`. Setup discovers the main gfx1150 Qwen engine and
+`utils/setup-strata.sh`. Setup discovers the selected gfx1150 engine and
 custom x86_64 Linux Control bundle from the same StrataCI release,
 and verifies each download using GitHub's SHA-256 asset digest. Setup fails
 if an asset is missing, ambiguous, or has no valid digest. Move the existing
@@ -71,8 +72,8 @@ if an asset is missing, ambiguous, or has no valid digest. Move the existing
 
 Strata is an optional addon. You can still change Lemonade settings and install
 or manage other backends, including FLM. Set Strata's runtime in Lemonade to
-`qwen`. Move `.strata/` aside and rerun setup to update the bundle, then
-recreate the container with your usual `make up` target.
+`qwen` for Qwen or `qwen4-lite` for Qwen4. To switch engines, move `.strata/`
+aside, rerun setup, and recreate the container with your usual `make up` target.
 
 Backend JSONs such as `lemonade-configs/rocm.json` provide defaults. Settings
 saved in Lemonade take precedence and survive restarts. The Strata addon does
