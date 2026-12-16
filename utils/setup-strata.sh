@@ -44,8 +44,8 @@ else
 fi
 
 case "$engine" in
-  qwen) component=strata-engine; binary=strata; runtime=qwen ;;
-  qwen4) component=strata-q4-lite; binary=strata-q4-lite; runtime=qwen4-lite ;;
+  qwen) component=strata-engine; runtime=qwen ;;
+  qwen4) component=strata-q4-lite; runtime=qwen4-lite ;;
   *) echo "Invalid Strata engine: $engine" >&2; exit 1 ;;
 esac
 
@@ -82,9 +82,12 @@ rm "$staging/release.json"
 mkdir "$staging/engine" "$staging/control"
 tar -xzf "$staging/engine.tar.gz" -C "$staging/engine" --no-same-owner
 tar -xzf "$staging/control.tar.gz" -C "$staging/control" --no-same-owner
-test -x "$staging/engine/$binary"
-test -x "$staging/engine/strata"
-test -x "$staging/control/python/bin/python3"
+for executable in "$staging/engine/strata" "$staging/control/python/bin/python3"; do
+  if [ ! -x "$executable" ]; then
+    echo "Missing or non-executable bundle file: $executable" >&2
+    exit 1
+  fi
+done
 printf 'v%s\n' "$strata_version" > "$staging/version.txt"
 rm "$staging/engine.tar.gz" "$staging/control.tar.gz"
 
