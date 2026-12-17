@@ -305,6 +305,13 @@ Show running services:
 make ps
 ```
 
+Open a Bash shell in the running Lemonade container (custom images must include
+Bash):
+
+```bash
+make shell
+```
+
 Follow logs for active AMD stack:
 
 ```bash

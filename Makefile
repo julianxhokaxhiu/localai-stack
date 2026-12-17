@@ -24,7 +24,7 @@ FLM = $(shell sh ./utils/detect-flm.sh)
 
 .SILENT:
 
-.PHONY: help pull ps purge cleanup upgrade \
+.PHONY: help pull ps shell purge cleanup upgrade \
 	update-lemonade-configs setup-strata setup-flm \
 	up down logs config resolve-stack-target \
 	up-cpu down-cpu logs-cpu config-cpu \
@@ -60,6 +60,7 @@ help:
 	@echo ""
 	@echo "Main targets:"
 	@echo "  up | down | logs | config (auto-detect best available stack)"
+	@echo "  shell (open a shell in the running Lemonade container)"
 	@echo "  cleanup (prune unused Docker images and volumes)"
 	@echo "  upgrade (down, up, cleanup)"
 	@echo "  up-cpu"
@@ -92,6 +93,9 @@ pull:
 
 ps:
 	$(COMPOSE) $(BASE) ps
+
+shell:
+	$(COMPOSE) $(BASE) exec lemonade bash
 
 purge:
 	$(COMPOSE) $(BASE) down -v --remove-orphans
