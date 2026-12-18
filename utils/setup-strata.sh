@@ -20,8 +20,34 @@ if [ -e "$destination" ] || [ -L "$destination" ]; then
   exit 1
 fi
 
-component=strata-engine
-runtime=qwen
+if [ -t 0 ] && [ -t 1 ] && command -v whiptail >/dev/null 2>&1; then
+  if ! engine="$(whiptail --title "Strata engine" --default-item qwen4 --menu \
+    "Choose the gfx1150 engine to install:" 12 60 2 \
+    qwen "Qwen" qwen4 "Qwen4 (Qwen4-lite)" 3>&1 1>&2 2>&3)"; then
+    echo "Strata setup cancelled." >&2
+    exit 1
+  fi
+else
+  printf 'Choose the gfx1150 Strata engine:\n  1) Qwen\n  2) Qwen4 (Qwen4-lite)\n' >&2
+  while :; do
+    printf 'Selection [1/2, default 2]: ' >&2
+    if ! IFS= read -r engine; then
+      echo "No engine selected; Strata setup cancelled." >&2
+      exit 1
+    fi
+    case "$engine" in
+      1|qwen) engine=qwen; break ;;
+      2|qwen4|"") engine=qwen4; break ;;
+      *) echo "Invalid selection; enter 1 or 2." >&2 ;;
+    esac
+  done
+fi
+
+case "$engine" in
+  qwen) component=strata-engine; runtime=qwen ;;
+  qwen4) component=strata-q4-lite; runtime=qwen4-lite ;;
+  *) echo "Invalid Strata engine: $engine" >&2; exit 1 ;;
+esac
 
 staging="$(mktemp -d "$root/.strata.XXXXXXXX")"
 trap 'rm -rf -- "$staging"' EXIT
